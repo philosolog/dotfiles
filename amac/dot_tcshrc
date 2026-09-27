@@ -8,3 +8,4 @@ else
 endif
 # <<< conda initialize <<<
 
+source "$HOME/.cargo/env.tcsh"

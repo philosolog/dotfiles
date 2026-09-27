@@ -49,3 +49,6 @@ fi
 
 # Added by Antigravity
 export PATH="/Users/philosolog/.antigravity/antigravity/bin:$PATH"
+
+# bun completions
+[ -s "/Users/philosolog/.bun/_bun" ] && source "/Users/philosolog/.bun/_bun"
