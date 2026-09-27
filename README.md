@@ -2,8 +2,6 @@
 
 My workstation dotfiles, automatically managed with [chezmoi](https://github.com/twpayne/chezmoi).
 
-***Don't fuck up your system by proselytizing yourself into these presets if you aren't me.***
-
 ## amac
 
 Initialization:
