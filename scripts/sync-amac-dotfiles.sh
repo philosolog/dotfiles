@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# launchd failures are otherwise silent; show one as a notification.
+trap 'rc=$?; ((rc)) && osascript -e "display notification \"See ~/Library/Logs/dotfiles-sync.err.log\" with title \"dotfiles sync failed\""' EXIT
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source_dir="$repo_dir/amac"
