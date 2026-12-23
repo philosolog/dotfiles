@@ -67,17 +67,15 @@ export GCM_INTERACTIVE=never
 
 git -C "$repo_dir" add .gitignore README.md amac scripts
 
-if git -C "$repo_dir" diff --cached --quiet; then
-  ahead_count="$(git -C "$repo_dir" rev-list --count @{upstream}..HEAD 2>/dev/null || echo 0)"
-  if [[ "$ahead_count" != "0" ]]; then
-    git -C "$repo_dir" pull --rebase --autostash
-    git -C "$repo_dir" push
-  else
-    echo "No dotfile changes to sync."
-  fi
-  exit 0
+if ! git -C "$repo_dir" diff --cached --quiet; then
+  git -C "$repo_dir" commit -m "Update amac recovery state"
 fi
 
-git -C "$repo_dir" commit -m "Update amac recovery state"
 git -C "$repo_dir" pull --rebase --autostash
-git -C "$repo_dir" push
+ahead="$(git -C "$repo_dir" rev-list --count '@{upstream}..HEAD')"
+if (( ahead > 0 )); then
+  git -C "$repo_dir" push
+fi
+
+mkdir -p "$HOME/.local/state"
+touch "$HOME/.local/state/dotfiles-sync.last-success"

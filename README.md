@@ -34,8 +34,10 @@ Check the service with `launchctl print gui/$(id -u)/com.philosolog.dotfiles-syn
 Logs are in `~/Library/Logs/dotfiles-sync.log` and `dotfiles-sync.err.log`.
 Network or Git authentication failures are logged; another attempt occurs at the
 next scheduled run or login. Git credentials must work without an interactive prompt.
-A failed run shows a macOS notification, and new zsh sessions warn when the log is
-more than 2 days old.
+Each run pulls even when local files are unchanged. Remote changes stay in the
+repo until applied with chezmoi. Successful runs touch
+`~/.local/state/dotfiles-sync.last-success`. New zsh sessions warn if this file
+is missing or at least 48 hours old. Failed runs send a macOS notification.
 
 Both LaunchAgents run `/bin/bash`, so System Settings > General > Login Items &
 Extensions lists them as "bash" from an unknown developer. Keep "Allow in the

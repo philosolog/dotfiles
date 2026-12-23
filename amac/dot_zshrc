@@ -53,5 +53,7 @@ export PATH="/Users/philosolog/.antigravity/antigravity/bin:$PATH"
 # bun completions
 [ -s "/Users/philosolog/.bun/_bun" ] && source "/Users/philosolog/.bun/_bun"
 
-# The dotfiles LaunchAgent fails silently when macOS disallows it; warn once its log goes stale.
-[[ -z $(find "$HOME/Library/Logs/dotfiles-sync.log" -mtime -2 2>/dev/null) ]] && print -P "%F{yellow}dotfiles: no sync in 2+ days. Check Login Items (bash) and ~/Library/Logs/dotfiles-sync.err.log%f"
+# Only successful syncs refresh this marker.
+if [[ -z $(find "$HOME/.local/state/dotfiles-sync.last-success" -mtime -48h 2>/dev/null) ]]; then
+  print -P "%F{yellow}dotfiles: no successful sync recorded in 48 hours. Check Login Items (bash) and ~/Library/Logs/dotfiles-sync.err.log%f"
+fi
