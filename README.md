@@ -41,6 +41,19 @@ Both LaunchAgents run `/bin/bash`, so System Settings > General > Login Items &
 Extensions lists them as "bash" from an unknown developer. Keep "Allow in the
 Background" on for them, or launchd never loads the jobs.
 
+## Caps Lock
+
+The macOS chezmoi source manages a login LaunchAgent that removes the built-in
+Caps Lock activation delay. Applying the dotfiles installs and loads it, and
+the setting is reapplied at login.
+
+To apply it immediately without syncing dotfiles:
+```sh
+hidutil property --set '{"CapsLockDelayOverride":0}'
+```
+
+Check the active setting with `hidutil property --get CapsLockDelayOverride`.
+
 ## Tool updates
 
 Install a LaunchAgent that updates Claude Code, Codex, uv, rustup, npm and
