@@ -32,6 +32,11 @@ for ref in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
     exit 1
   fi
 done
+# The pull below always fails on these, but only after a commit that may hold half of a move.
+if [[ -n "$(git -C "$repo_dir" diff --name-only --no-renames --diff-filter=A -- . ':(exclude)amac' ':(exclude)scripts' ':(exclude)README.md' ':(exclude).gitignore')" ]]; then
+  echo "$repo_dir has files marked with 'git add -N' outside amac/ and scripts/; add or reset them first. Nothing was synced." >&2
+  exit 1
+fi
 
 "$repo_dir/scripts/refresh-brewfile.sh"
 
