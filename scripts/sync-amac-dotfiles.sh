@@ -41,8 +41,10 @@ done
 chezmoi_status="$(chezmoi --source "$source_dir" status --include=files --path-style=absolute)"
 if grep -q '^[AM]M ' <<<"$chezmoi_status"; then
   # An uncommitted repo edit is not in history yet, so stash a copy before re-add can replace it.
-  git -C "$repo_dir" add amac
-  if ! git -C "$repo_dir" diff --cached --quiet HEAD -- amac ':(exclude)amac/Brewfile'; then
+  # Add only untracked files: stash skips those, and adding the rest would drop staged versions.
+  git -C "$repo_dir" ls-files -z --others --exclude-standard -- amac | xargs -0 git -C "$repo_dir" add --
+  if ! git -C "$repo_dir" diff --quiet HEAD -- amac ':(exclude)amac/Brewfile' ||
+    ! git -C "$repo_dir" diff --cached --quiet HEAD -- amac ':(exclude)amac/Brewfile'; then
     git -C "$repo_dir" stash store -m "Repo edits before dotfiles sync" "$(git -C "$repo_dir" stash create)"
     echo "Uncommitted amac/ edits were copied to git stash before home files were re-added." >&2
   fi
@@ -130,12 +132,13 @@ if (( ahead > 0 )); then
 fi
 
 # Checked after the pull so that a change is reported by the run that fetches it.
-# DA (deleted at home) is left out: that is a choice made here, and the repo keeps the backup.
+# MM is left only for templates, which re-add skips. DA (deleted at home) is left out: that is a choice made here, and the repo keeps the backup.
 chezmoi_status="$(chezmoi --source "$source_dir" status --include=files --path-style=absolute)"
-if unapplied="$(grep '^ [AM] ' <<<"$chezmoi_status")"; then
-  echo "Synced, but these repo versions are not applied at home:" >&2
+if unapplied="$(grep '^[ AM][AM] ' <<<"$chezmoi_status")"; then
+  echo "Synced, but these files still differ between the repo and home:" >&2
   echo "$unapplied" >&2
-  echo "Run 'chezmoi apply <file>' to take the repo version or 'chezmoi re-add <file>' to keep the home version." >&2
+  echo "To take the repo version, run 'chezmoi apply <file>'. To keep the home version, run 'chezmoi re-add <file>'." >&2
+  echo "re-add does not work for a template (edit its .tmpl file in the repo) or a missing file (run 'chezmoi forget <file>')." >&2
   exit 1
 fi
 
