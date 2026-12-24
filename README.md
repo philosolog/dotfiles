@@ -38,8 +38,11 @@ repo until applied with chezmoi. Until then each run still syncs the other files
 but reports failure and lists the unapplied ones: use `chezmoi apply <file>` to
 take the repo version or `chezmoi re-add <file>` to keep the home version.
 
-A run stops without pushing if the clone is not on `main`, has unresolved
-conflicts, cannot be rebased, or has a secret-like string in `amac/` or in any
+If a dotfile was edited both at home and in the repo, the home version wins.
+Uncommitted repo edits are copied to `git stash` first.
+
+A run stops without pushing if the clone is not on `main`, has an unfinished
+merge, cannot be rebased, or has a secret-like string in `amac/` or in any
 unpushed commit. Everything under `amac/`, `scripts/` and this README is
 committed and becomes public. The scan knows common token formats only, so keep
 secrets out of these files. Successful runs touch

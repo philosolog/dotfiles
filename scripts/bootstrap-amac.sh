@@ -30,8 +30,8 @@ fi
 
 echo "Installing packages from $brewfile..."
 # App Store apps fail until the user signs in, which must not stop the dotfiles.
-brew bundle --file "$brewfile" --no-upgrade ||
-  echo "Some packages were not installed; sign in to the App Store and rerun this script." >&2
+bundle_status=0
+brew bundle --file "$brewfile" --no-upgrade || bundle_status=$?
 
 if ! command -v chezmoi >/dev/null 2>&1; then
   brew install chezmoi
@@ -39,6 +39,12 @@ fi
 
 echo "Applying chezmoi source from $source_dir..."
 chezmoi --source "$source_dir" apply
+
+if (( bundle_status )); then
+  echo "Dotfiles applied, but some packages were not installed (see above)." >&2
+  echo "Sign in to the App Store, fix any other package error, then rerun this script." >&2
+  exit "$bundle_status"
+fi
 
 echo "Bootstrap complete."
 echo "Next: sign in to 1Password, browser profiles, App Store, iCloud, and app-specific accounts."

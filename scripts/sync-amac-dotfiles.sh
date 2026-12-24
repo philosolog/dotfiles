@@ -26,21 +26,30 @@ if [[ -n "$(git -C "$repo_dir" ls-files --unmerged)" ]]; then
   echo "$repo_dir has unresolved merge conflicts. Nothing was synced." >&2
   exit 1
 fi
+for ref in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
+  if git -C "$repo_dir" rev-parse -q --verify "$ref" >/dev/null; then
+    echo "$repo_dir has an unfinished merge, cherry-pick or revert. Nothing was synced." >&2
+    exit 1
+  fi
+done
 
 "$repo_dir/scripts/refresh-brewfile.sh"
 
 # A bare re-add copies every differing home file over the repo, which reverts repo edits that
 # were never applied. Column 1 of status is set only when the home file itself changed.
-# shortcut: a file edited on both sides keeps the home version; the repo edit stays in git history.
-unapplied=0
-chezmoi_status="$(chezmoi --source "$source_dir" status --include=files --exclude=templates --path-style=absolute)"
+# shortcut: a file edited on both sides keeps the home version; the repo edit stays in git history or git stash.
+chezmoi_status="$(chezmoi --source "$source_dir" status --include=files --path-style=absolute)"
+if grep -q '^[AM]M ' <<<"$chezmoi_status"; then
+  # An uncommitted repo edit is not in history yet, so stash a copy before re-add can replace it.
+  git -C "$repo_dir" add amac
+  if ! git -C "$repo_dir" diff --cached --quiet HEAD -- amac ':(exclude)amac/Brewfile'; then
+    git -C "$repo_dir" stash store -m "Repo edits before dotfiles sync" "$(git -C "$repo_dir" stash create)"
+    echo "Uncommitted amac/ edits were copied to git stash before home files were re-added." >&2
+  fi
+fi
 while IFS= read -r line; do
   case "$line" in
     [AM]M\ *) chezmoi --source "$source_dir" re-add "${line:3}" </dev/null ;;
-    \ M\ *)
-      echo "Repo version not applied: ${line:3}" >&2
-      unapplied=1
-      ;;
   esac
 done <<<"$chezmoi_status"
 
@@ -106,7 +115,7 @@ if (( ahead > 0 )); then
   # The scan above covers amac/ only. This one covers every line about to become public,
   # including scripts, the Brewfile and commits made by hand.
   token_pattern='AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,}|[rs]k_(live|test)_[A-Za-z0-9]{10,}|xox[abeprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|npm_[A-Za-z0-9]{36}|hf_[A-Za-z0-9]{30,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ|-----BEGIN [A-Z ]*PRIVATE KEY|://[^/[:space:]:@]+:[^/[:space:]@]+@'
-  outgoing="$(git -C "$repo_dir" log -p --text --no-color --no-ext-diff --no-textconv --format= '@{upstream}..HEAD')"
+  outgoing="$(git -C "$repo_dir" log -p --diff-merges=separate --text --no-color --no-ext-diff --no-textconv --format= '@{upstream}..HEAD')"
   if rg --text "^\+.*($token_pattern)" <<<"$outgoing" >/dev/null; then
     echo "Token-like string in unpushed commits; not pushing. Remove it from those commits, not only from the file." >&2
     exit 1
@@ -120,8 +129,13 @@ if (( ahead > 0 )); then
   git -C "$repo_dir" push
 fi
 
-if (( unapplied )); then
-  echo "Synced, except the files listed above. For each one run 'chezmoi apply <file>' to take the repo version or 'chezmoi re-add <file>' to keep the home version." >&2
+# Checked after the pull so that a change is reported by the run that fetches it.
+# DA (deleted at home) is left out: that is a choice made here, and the repo keeps the backup.
+chezmoi_status="$(chezmoi --source "$source_dir" status --include=files --path-style=absolute)"
+if unapplied="$(grep '^ [AM] ' <<<"$chezmoi_status")"; then
+  echo "Synced, but these repo versions are not applied at home:" >&2
+  echo "$unapplied" >&2
+  echo "Run 'chezmoi apply <file>' to take the repo version or 'chezmoi re-add <file>' to keep the home version." >&2
   exit 1
 fi
 
