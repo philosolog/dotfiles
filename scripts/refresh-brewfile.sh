@@ -27,7 +27,11 @@ fi
   } | sort -u | sed 's/.*/brew "&"/'
   echo
 
-  brew list --cask | sort | sed 's/.*/cask "&"/'
+  # Karabiner was installed outside Homebrew here, so brew does not list it.
+  {
+    brew list --cask
+    echo "karabiner-elements"
+  } | sort -u | sed 's/.*/cask "&"/'
 
   if command -v mas >/dev/null 2>&1; then
     mas list | awk '
