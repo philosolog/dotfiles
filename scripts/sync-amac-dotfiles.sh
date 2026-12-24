@@ -52,7 +52,7 @@ if grep -q '^[AM]M ' <<<"$chezmoi_status"; then
     # Adding the rest would drop staged versions.
     {
       git -C "$repo_dir" ls-files -z --others --exclude-standard -- amac
-      git -C "$repo_dir" diff -z --name-only --diff-filter=A
+      git -C "$repo_dir" diff -z --name-only --no-renames --diff-filter=A
     } | xargs -0 git -C "$repo_dir" add --
     if ! git -C "$repo_dir" diff --quiet HEAD -- amac ':(exclude)amac/Brewfile' ||
       ! git -C "$repo_dir" diff --cached --quiet HEAD -- amac ':(exclude)amac/Brewfile'; then
