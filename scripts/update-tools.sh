@@ -2,7 +2,11 @@
 # Update developer tools. Run nightly by the LaunchAgent that install-update-tools-launchagent.sh installs.
 # One failed step is logged and the rest still run; the exit code is 1 if any step failed.
 
-eval "$(/opt/homebrew/bin/brew shellenv)"
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [[ -x /usr/local/bin/brew ]]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 export NVM_DIR="$HOME/.nvm"
 # nvm.sh breaks under `set -u`, so load it before strict mode.

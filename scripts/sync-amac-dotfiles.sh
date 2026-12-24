@@ -17,17 +17,41 @@ if ! command -v chezmoi >/dev/null 2>&1; then
   exit 1
 fi
 
+# HEAD is detached during a rebase too. Commits made there are on no branch and are easy to lose.
+if [[ "$(git -C "$repo_dir" symbolic-ref -q --short HEAD)" != main ]]; then
+  echo "$repo_dir is not on main; finish or abort the work there first. Nothing was synced." >&2
+  exit 1
+fi
+if [[ -n "$(git -C "$repo_dir" ls-files --unmerged)" ]]; then
+  echo "$repo_dir has unresolved merge conflicts. Nothing was synced." >&2
+  exit 1
+fi
+
 "$repo_dir/scripts/refresh-brewfile.sh"
-chezmoi --source "$source_dir" re-add
+
+# A bare re-add copies every differing home file over the repo, which reverts repo edits that
+# were never applied. Column 1 of status is set only when the home file itself changed.
+# shortcut: a file edited on both sides keeps the home version; the repo edit stays in git history.
+unapplied=0
+chezmoi_status="$(chezmoi --source "$source_dir" status --include=files --exclude=templates --path-style=absolute)"
+while IFS= read -r line; do
+  case "$line" in
+    [AM]M\ *) chezmoi --source "$source_dir" re-add "${line:3}" </dev/null ;;
+    \ M\ *)
+      echo "Repo version not applied: ${line:3}" >&2
+      unapplied=1
+      ;;
+  esac
+done <<<"$chezmoi_status"
 
 if ! command -v rg >/dev/null 2>&1; then
   echo "ripgrep is required for the secret scan; not committing." >&2
   exit 1
 fi
 
-secret_pattern='(token|secret|password|passwd|api[_-]?key|apikey|credential|bearer|oauth|client_secret|BEGIN .*PRIVATE KEY|ghp_|github_pat_|sk-[A-Za-z0-9]|xox[baprs]-|_auth)'
+secret_pattern='(token|secret|password|passwd|api[_-]?key|apikey|_key["'\'']?[[:space:]]*[=:]|credential|bearer|oauth|client_secret|BEGIN .*PRIVATE KEY|ghp_|github_pat_|sk-[A-Za-z0-9]|xox[baprs]-|_auth)'
 # Report filenames only, so suspected secrets never enter launchd logs.
-if rg -l --hidden --no-ignore --glob '!Brewfile' --glob '!dot_gitconfig' -i "$secret_pattern" "$source_dir"; then
+if rg -l --text --hidden --no-ignore --glob '!Brewfile' --glob '!dot_gitconfig' -i "$secret_pattern" "$source_dir"; then
   echo "Secret-like strings found. Review the listed files; not committing." >&2
   exit 1
 else
@@ -71,10 +95,34 @@ if ! git -C "$repo_dir" diff --cached --quiet; then
   git -C "$repo_dir" commit -m "Update amac recovery state"
 fi
 
-git -C "$repo_dir" pull --rebase --autostash
+if ! git -C "$repo_dir" pull --rebase --autostash; then
+  # After a conflict, go back to main with the local commits intact.
+  git -C "$repo_dir" rebase --abort 2>/dev/null || true
+  echo "Pull failed; local commits are kept on main and were not pushed." >&2
+  exit 1
+fi
 ahead="$(git -C "$repo_dir" rev-list --count '@{upstream}..HEAD')"
 if (( ahead > 0 )); then
+  # The scan above covers amac/ only. This one covers every line about to become public,
+  # including scripts, the Brewfile and commits made by hand.
+  token_pattern='AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,}|[rs]k_(live|test)_[A-Za-z0-9]{10,}|xox[abeprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|npm_[A-Za-z0-9]{36}|hf_[A-Za-z0-9]{30,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ|-----BEGIN [A-Z ]*PRIVATE KEY|://[^/[:space:]:@]+:[^/[:space:]@]+@'
+  outgoing="$(git -C "$repo_dir" log -p --text --no-color --no-ext-diff --no-textconv --format= '@{upstream}..HEAD')"
+  if rg --text "^\+.*($token_pattern)" <<<"$outgoing" >/dev/null; then
+    echo "Token-like string in unpushed commits; not pushing. Remove it from those commits, not only from the file." >&2
+    exit 1
+  else
+    scan_status=$?
+    if [[ "$scan_status" != 1 ]]; then
+      echo "Outgoing secret scan failed; not pushing." >&2
+      exit "$scan_status"
+    fi
+  fi
   git -C "$repo_dir" push
+fi
+
+if (( unapplied )); then
+  echo "Synced, except the files listed above. For each one run 'chezmoi apply <file>' to take the repo version or 'chezmoi re-add <file>' to keep the home version." >&2
+  exit 1
 fi
 
 mkdir -p "$HOME/.local/state"

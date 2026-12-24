@@ -29,7 +29,9 @@ elif [[ -x /usr/local/bin/brew ]]; then
 fi
 
 echo "Installing packages from $brewfile..."
-brew bundle --file "$brewfile" --no-upgrade
+# App Store apps fail until the user signs in, which must not stop the dotfiles.
+brew bundle --file "$brewfile" --no-upgrade ||
+  echo "Some packages were not installed; sign in to the App Store and rerun this script." >&2
 
 if ! command -v chezmoi >/dev/null 2>&1; then
   brew install chezmoi
