@@ -41,8 +41,12 @@ done
 chezmoi_status="$(chezmoi --source "$source_dir" status --include=files --path-style=absolute)"
 if grep -q '^[AM]M ' <<<"$chezmoi_status"; then
   # An uncommitted repo edit is not in history yet, so stash a copy before re-add can replace it.
-  # Add only untracked files: stash skips those, and adding the rest would drop staged versions.
-  git -C "$repo_dir" ls-files -z --others --exclude-standard -- amac | xargs -0 git -C "$repo_dir" add --
+  # Add only untracked and intent-to-add files: stash skips the first and fails on the second.
+  # Adding the rest would drop staged versions.
+  {
+    git -C "$repo_dir" ls-files -z --others --exclude-standard -- amac
+    git -C "$repo_dir" diff -z --name-only --diff-filter=A -- amac scripts
+  } | xargs -0 git -C "$repo_dir" add --
   if ! git -C "$repo_dir" diff --quiet HEAD -- amac ':(exclude)amac/Brewfile' ||
     ! git -C "$repo_dir" diff --cached --quiet HEAD -- amac ':(exclude)amac/Brewfile'; then
     git -C "$repo_dir" stash store -m "Repo edits before dotfiles sync" "$(git -C "$repo_dir" stash create)"
@@ -137,8 +141,9 @@ chezmoi_status="$(chezmoi --source "$source_dir" status --include=files --path-s
 if unapplied="$(grep '^[ AM][AM] ' <<<"$chezmoi_status")"; then
   echo "Synced, but these files still differ between the repo and home:" >&2
   echo "$unapplied" >&2
-  echo "To take the repo version, run 'chezmoi apply <file>'. To keep the home version, run 'chezmoi re-add <file>'." >&2
-  echo "re-add does not work for a template (edit its .tmpl file in the repo) or a missing file (run 'chezmoi forget <file>')." >&2
+  echo "To take the repo version, or to create a file that is missing at home (A), run 'chezmoi apply <file>'." >&2
+  echo "To keep the home version, run 'chezmoi re-add <file>'. For a template, edit its .tmpl file in the repo instead." >&2
+  echo "Only if you deleted a file on purpose and want it out of the repo too, run 'chezmoi forget <file>'." >&2
   exit 1
 fi
 
