@@ -13,8 +13,7 @@ git clone https://github.com/philosolog/dotfiles.git ~/dotfiles
 Manual chezmoi apply:
 ```sh
 git clone https://github.com/philosolog/dotfiles.git ~/dotfiles
-chezmoi init --source ~/dotfiles/amac
-chezmoi apply
+chezmoi --source ~/dotfiles/amac apply
 ```
 
 Update tracked files, app list, commit, and push:
@@ -35,7 +34,21 @@ Logs are in `~/Library/Logs/dotfiles-sync.log` and `dotfiles-sync.err.log`.
 Network or Git authentication failures are logged; another attempt occurs at the
 next scheduled run or login. Git credentials must work without an interactive prompt.
 Each run pulls even when local files are unchanged. Remote changes stay in the
-repo until applied with chezmoi. Successful runs touch
+repo until applied with chezmoi. Until then each run still syncs the other files
+but reports failure and lists the unapplied ones: use `chezmoi apply <file>` to
+take the repo version or `chezmoi re-add <file>` to keep the home version. For a
+template, edit its `.tmpl` file instead of using `re-add`. A file deleted at home
+is listed too: `chezmoi apply <file>` restores it, and `chezmoi forget <file>`
+removes it from the repo.
+
+If a dotfile was edited both at home and in the repo, the home version wins.
+Uncommitted repo edits are copied to `git stash` first.
+
+A run stops without pushing if the clone is not on `main`, has an unfinished
+merge, cannot be rebased, or has a secret-like string in `amac/` or in any
+unpushed commit. Everything under `amac/`, `scripts/` and this README is
+committed and becomes public. The scan knows common token formats only, so keep
+secrets out of these files. Successful runs touch
 `~/.local/state/dotfiles-sync.last-success`. New zsh sessions warn if this file
 is missing or at least 48 hours old. Failed runs send a macOS notification.
 
