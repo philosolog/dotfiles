@@ -41,17 +41,25 @@ done
 chezmoi_status="$(chezmoi --source "$source_dir" status --include=files --path-style=absolute)"
 if grep -q '^[AM]M ' <<<"$chezmoi_status"; then
   # An uncommitted repo edit is not in history yet, so stash a copy before re-add can replace it.
-  # Add only untracked and intent-to-add files: stash skips the first and fails on the second.
-  # Adding the rest would drop staged versions.
-  {
-    git -C "$repo_dir" ls-files -z --others --exclude-standard -- amac
-    git -C "$repo_dir" diff -z --name-only --diff-filter=A -- amac scripts
-  } | xargs -0 git -C "$repo_dir" add --
-  if ! git -C "$repo_dir" diff --quiet HEAD -- amac ':(exclude)amac/Brewfile' ||
-    ! git -C "$repo_dir" diff --cached --quiet HEAD -- amac ':(exclude)amac/Brewfile'; then
-    git -C "$repo_dir" stash store -m "Repo edits before dotfiles sync" "$(git -C "$repo_dir" stash create)"
-    echo "Uncommitted amac/ edits were copied to git stash before home files were re-added." >&2
-  fi
+  # This works on a copy of the index, so a sync that is blocked later leaves nothing staged.
+  (
+    index="$(git -C "$repo_dir" rev-parse --absolute-git-dir)/index"
+    GIT_INDEX_FILE="$(mktemp)"
+    export GIT_INDEX_FILE
+    trap 'rm -f "$GIT_INDEX_FILE"' EXIT
+    cp "$index" "$GIT_INDEX_FILE"
+    # Add only untracked and intent-to-add files: stash skips the first and fails on the second.
+    # Adding the rest would drop staged versions.
+    {
+      git -C "$repo_dir" ls-files -z --others --exclude-standard -- amac
+      git -C "$repo_dir" diff -z --name-only --diff-filter=A
+    } | xargs -0 git -C "$repo_dir" add --
+    if ! git -C "$repo_dir" diff --quiet HEAD -- amac ':(exclude)amac/Brewfile' ||
+      ! git -C "$repo_dir" diff --cached --quiet HEAD -- amac ':(exclude)amac/Brewfile'; then
+      git -C "$repo_dir" stash store -m "Repo edits before dotfiles sync" "$(git -C "$repo_dir" stash create)"
+      echo "Uncommitted amac/ edits were copied to git stash before home files were re-added." >&2
+    fi
+  )
 fi
 while IFS= read -r line; do
   case "$line" in
@@ -136,12 +144,11 @@ if (( ahead > 0 )); then
 fi
 
 # Checked after the pull so that a change is reported by the run that fetches it.
-# MM is left only for templates, which re-add skips. DA (deleted at home) is left out: that is a choice made here, and the repo keeps the backup.
 chezmoi_status="$(chezmoi --source "$source_dir" status --include=files --path-style=absolute)"
-if unapplied="$(grep '^[ AM][AM] ' <<<"$chezmoi_status")"; then
+if [[ -n "$chezmoi_status" ]]; then
   echo "Synced, but these files still differ between the repo and home:" >&2
-  echo "$unapplied" >&2
-  echo "To take the repo version, or to create a file that is missing at home (A), run 'chezmoi apply <file>'." >&2
+  echo "$chezmoi_status" >&2
+  echo "To take the repo version, or to restore a file that is missing at home ( A or DA), run 'chezmoi apply <file>'." >&2
   echo "To keep the home version, run 'chezmoi re-add <file>'. For a template, edit its .tmpl file in the repo instead." >&2
   echo "Only if you deleted a file on purpose and want it out of the repo too, run 'chezmoi forget <file>'." >&2
   exit 1

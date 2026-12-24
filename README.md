@@ -37,7 +37,9 @@ Each run pulls even when local files are unchanged. Remote changes stay in the
 repo until applied with chezmoi. Until then each run still syncs the other files
 but reports failure and lists the unapplied ones: use `chezmoi apply <file>` to
 take the repo version or `chezmoi re-add <file>` to keep the home version. For a
-template, edit its `.tmpl` file instead of using `re-add`.
+template, edit its `.tmpl` file instead of using `re-add`. A file deleted at home
+is listed too: `chezmoi apply <file>` restores it, and `chezmoi forget <file>`
+removes it from the repo.
 
 If a dotfile was edited both at home and in the repo, the home version wins.
 Uncommitted repo edits are copied to `git stash` first.
