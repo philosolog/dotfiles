@@ -59,8 +59,8 @@ Background" on for them, or launchd never loads the jobs.
 ## Caps Lock
 
 The macOS chezmoi source manages a login LaunchAgent that removes the built-in
-Caps Lock activation delay. Applying the dotfiles installs and loads it, and
-the setting is reapplied at login.
+Caps Lock activation delay. Applying the dotfiles installs it, and it runs at
+each login.
 
 To apply it immediately without syncing dotfiles:
 ```sh
