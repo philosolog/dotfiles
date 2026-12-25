@@ -32,3 +32,4 @@ if ($LASTEXITCODE) { $failed += 'chezmoi apply' }
 
 if ($failed) { Write-Host "Finished, but these failed: $($failed -join ', ')"; exit 1 }
 Write-Host 'Bootstrap complete. Next: sign in to 1Password, gh, browsers, Tailscale and VS Code Sync Settings.'
+Write-Host 'After a first git push has signed you in to GitHub, run scripts\install-autosync-task.ps1 for a daily sync.'

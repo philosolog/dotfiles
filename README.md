@@ -79,9 +79,20 @@ powershell -ExecutionPolicy Bypass -File $HOME\dotfiles\scripts\sync-adesktop-do
 `scripts/scan-secrets.ps1` runs before each sync commit and, through a pre-push hook,
 before every `git push` from this clone. It checks the files and all unpushed commits,
 and prints file names only. It knows common secret formats, not private names, so read
-the diff that the sync shows. The bootstrap installs the hook; in another Windows clone
+the diff that the sync shows. If you answer `n`, the daily task below stops too, until
+you publish or undo the change in a sync by hand. The bootstrap installs the hook; in another Windows clone
 run `cp scripts/hooks/pre-push .git/hooks/`. `adesktop/.chezmoiignore` lists files with
 credentials or private data, which `chezmoi add` then refuses.
+
+Optional: install a scheduled task that runs the sync daily at 1:00 AM, or soon after the
+PC is next on:
+```powershell
+powershell -ExecutionPolicy Bypass -File $HOME\dotfiles\scripts\install-autosync-task.ps1
+```
+It publishes without asking if the scan passes, so keep private text out of the tracked
+files. A notification names the files it published, except the app list, and reports any
+failure. The last run is in `~\.local\state\dotfiles-sync.log`; Task Scheduler itself
+always shows success. As on the Mac, remote changes stay in the repo until you apply them.
 
 VS Code settings are not here: Sync Settings keeps them in a private repo.
 
