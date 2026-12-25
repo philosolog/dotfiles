@@ -7,3 +7,8 @@ secrets = "error"
 autoadd = false
 autocommit = false
 autopush = false
+
+# Windows blocks scripts by default.
+[interpreters.ps1]
+command = "powershell"
+args = ["-NoLogo", "-ExecutionPolicy", "Bypass", "-File"]

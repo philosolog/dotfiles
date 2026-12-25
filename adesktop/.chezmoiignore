@@ -11,9 +11,10 @@ winget.txt
 **/*.key
 **/*.sqlite*
 .claude.json*
-.claude/projects/**
-.codex/auth.json
-.codex/config.toml
+.claude/*
+!.claude/settings.json
+.codex/*
+!.codex/AGENTS.md
 .config/zotero-mcp/**
 .rokit/auth.toml
 .wakatime.cfg

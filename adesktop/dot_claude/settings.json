@@ -22,5 +22,6 @@
   },
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "autoUpdatesChannel": "latest"
+  "autoUpdatesChannel": "latest",
+  "skipWorkflowUsageWarning": true
 }

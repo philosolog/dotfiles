@@ -1,3 +1,6 @@
 #!/bin/sh
-# Enabled per clone by bootstrap-adesktop.ps1 (core.hooksPath). Runs on every git push.
-exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/scan-secrets.ps1
+# Copied to .git/hooks by bootstrap-adesktop.ps1. Runs main's scan, so pushes from older branches are checked too.
+commits=$(while read -r _ sha _; do case $sha in *[!0]*) echo "$sha" ;; esac; done)
+scan=$(git rev-parse --git-dir)/scan-secrets.ps1
+git show main:scripts/scan-secrets.ps1 >"$scan" || exit 1
+exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$scan" "$(git rev-parse --show-toplevel)" "$1" $commits

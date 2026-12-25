@@ -62,23 +62,26 @@ Background" on for them, or launchd never loads the jobs.
 Initialization, in PowerShell:
 ```powershell
 winget install Git.Git
+# Open a new PowerShell window, then:
 git clone https://github.com/philosolog/dotfiles.git $HOME\dotfiles
 powershell -ExecutionPolicy Bypass -File $HOME\dotfiles\scripts\bootstrap-adesktop.ps1
 ```
 This installs the apps in `adesktop/winget.txt`, the MSYS2 compilers and a few uv
 and cargo tools, then applies the dotfiles and the Explorer, taskbar, theme and input
-settings in `adesktop/run_onchange_windows-settings.ps1`.
+settings in `adesktop/run_onchange_windows-settings.ps1`. If OneDrive backs up
+Documents, turn that off first: chezmoi writes to `~\Documents`.
 
-Update tracked files, app list, commit, and push:
+Update tracked files and app list, review the changes, then commit and push:
 ```powershell
 powershell -ExecutionPolicy Bypass -File $HOME\dotfiles\scripts\sync-adesktop-dotfiles.ps1
 ```
 
 `scripts/scan-secrets.ps1` runs before each sync commit and, through a pre-push hook,
-before every `git push` from this clone. It checks `adesktop/` and all unpushed
-commits, and prints file names only. The bootstrap turns the hook on; in another
-clone run `git config core.hooksPath scripts/hooks`. `adesktop/.chezmoiignore` lists
-files with credentials, which `chezmoi add` then refuses.
+before every `git push` from this clone. It checks the files and all unpushed commits,
+and prints file names only. It knows common secret formats, not private names, so read
+the diff that the sync shows. The bootstrap installs the hook; in another Windows clone
+run `cp scripts/hooks/pre-push .git/hooks/`. `adesktop/.chezmoiignore` lists files with
+credentials or private data, which `chezmoi add` then refuses.
 
 VS Code settings are not here: Sync Settings keeps them in a private repo.
 
