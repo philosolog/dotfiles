@@ -80,8 +80,8 @@ cask "mactex-no-gui"
 cask "slack"
 cask "zoom"
 cask "zwift"
-mas "Developer (11.1.2)", id: 640199958
-mas "GeoGebra Calculator Suite (6.0.940)", id: 1504416652
-mas "Notability (16.16.2)", id: 360593530
-mas "WhatsApp (26.49.75)", id: 310633997
-mas "Xcode (27.3)", id: 497799835
+mas "Developer", id: 640199958
+mas "GeoGebra Calculator Suite", id: 1504416652
+mas "Notability", id: 360593530
+mas "WhatsApp", id: 310633997
+mas "Xcode", id: 497799835
