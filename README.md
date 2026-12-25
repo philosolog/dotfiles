@@ -20,7 +20,8 @@ Update tracked files, app list, commit, and push:
 ```sh
 ~/dotfiles/scripts/sync-amac-dotfiles.sh
 ```
-Optional: install a LaunchAgent that runs sync at login and daily at 12:00 AM local time:
+Optional: install a LaunchAgent that runs sync at login and daily at 12:00 AM local time
+(also turns off the Caps Lock delay):
 ```sh
 ~/dotfiles/scripts/install-autosync-launchagent.sh
 ```
@@ -55,19 +56,6 @@ is missing or at least 48 hours old. Failed runs send a macOS notification.
 Both LaunchAgents run `/bin/bash`, so System Settings > General > Login Items &
 Extensions lists them as "bash" from an unknown developer. Keep "Allow in the
 Background" on for them, or launchd never loads the jobs.
-
-## Caps Lock
-
-The macOS chezmoi source manages a login LaunchAgent that removes the built-in
-Caps Lock activation delay. Applying the dotfiles installs it, and it runs at
-each login.
-
-To apply it immediately without syncing dotfiles:
-```sh
-hidutil property --set '{"CapsLockDelayOverride":0}'
-```
-
-Check the active setting with `hidutil property --get CapsLockDelayOverride`.
 
 ## Tool updates
 

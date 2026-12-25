@@ -3,6 +3,9 @@ set -euo pipefail
 # launchd failures are otherwise silent; show one as a notification.
 trap 'rc=$?; ((rc)) && osascript -e "display notification \"See ~/Library/Logs/dotfiles-sync.err.log\" with title \"dotfiles sync failed\""' EXIT
 
+# macOS forgets this at restart, and this script already runs at login.
+hidutil property --set '{"CapsLockDelayOverride":0}' >/dev/null || true
+
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source_dir="$repo_dir/amac"
 
