@@ -57,6 +57,31 @@ Both LaunchAgents run `/bin/bash`, so System Settings > General > Login Items &
 Extensions lists them as "bash" from an unknown developer. Keep "Allow in the
 Background" on for them, or launchd never loads the jobs.
 
+## adesktop
+
+Initialization, in PowerShell:
+```powershell
+winget install Git.Git
+git clone https://github.com/philosolog/dotfiles.git $HOME\dotfiles
+powershell -ExecutionPolicy Bypass -File $HOME\dotfiles\scripts\bootstrap-adesktop.ps1
+```
+This installs the apps in `adesktop/winget.txt`, the MSYS2 compilers and a few uv
+and cargo tools, then applies the dotfiles and the Explorer, taskbar, theme and input
+settings in `adesktop/run_onchange_windows-settings.ps1`.
+
+Update tracked files, app list, commit, and push:
+```powershell
+powershell -ExecutionPolicy Bypass -File $HOME\dotfiles\scripts\sync-adesktop-dotfiles.ps1
+```
+
+`scripts/scan-secrets.ps1` runs before each sync commit and, through a pre-push hook,
+before every `git push` from this clone. It checks `adesktop/` and all unpushed
+commits, and prints file names only. The bootstrap turns the hook on; in another
+clone run `git config core.hooksPath scripts/hooks`. `adesktop/.chezmoiignore` lists
+files with credentials, which `chezmoi add` then refuses.
+
+VS Code settings are not here: Sync Settings keeps them in a private repo.
+
 ## Tool updates
 
 Install a LaunchAgent that updates Claude Code, Codex, uv, rustup, npm and

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Enabled per clone by bootstrap-adesktop.ps1 (core.hooksPath). Runs on every git push.
+exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/scan-secrets.ps1

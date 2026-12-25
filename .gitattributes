@@ -1,0 +1,5 @@
+# Git for Windows would otherwise check these out with CRLF.
+*.sh text eol=lf
+scripts/hooks/* text eol=lf
+# Copied from home as is, so chezmoi compares the same bytes.
+adesktop/** -text

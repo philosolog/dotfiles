@@ -1,0 +1,27 @@
+winget.txt
+
+# Hold credentials or private data. chezmoi refuses to add ignored files.
+.ssh/**
+.gnupg/**
+.aws/**
+.env*
+**/.env*
+**/*credentials*
+**/*.pem
+**/*.key
+**/*.sqlite*
+.claude.json*
+.claude/projects/**
+.codex/auth.json
+.codex/config.toml
+.config/zotero-mcp/**
+.rokit/auth.toml
+.wakatime.cfg
+.wakatime/**
+AppData/Roaming/Code/User/settings.json
+AppData/Roaming/GitHub CLI/hosts.yml
+AppData/Roaming/com.pais.handy/**
+AppData/Roaming/uv/credentials/**
+AppData/Roaming/xdg.config/**
+Documents/ShareX/ApplicationConfig.json
+Documents/ShareX/UploadersConfig.json
