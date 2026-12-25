@@ -4,11 +4,10 @@ DISABLE_UNTRACKED_FILES_DIRTY="true"
 zstyle ':omz:update' mode auto
 plugins=(git)
 
-if [[ -x "/opt/homebrew/bin/brew" ]]; then
-	eval "$(/opt/homebrew/bin/brew shellenv)"
-elif [[ -x "/usr/local/bin/brew" ]]; then
-	eval "$(/usr/local/bin/brew shellenv)"
-fi
+typeset -U path PATH
+
+# Login shells already ran .zprofile, which sets up Homebrew.
+[[ -o login ]] || source "$HOME/.zprofile"
 
 [[ -f "$HOME/.local/bin/env" ]] && source "$HOME/.local/bin/env"
 [[ -d "$HOME/.spicetify" ]] && export PATH="$PATH:$HOME/.spicetify"
@@ -22,10 +21,31 @@ ZSH_COMPDUMP="$zsh_cache_dir/.zcompdump-${ZSH_VERSION}"
 unset zsh_cache_dir
 
 export NVM_DIR="$HOME/.nvm"
-[[ -s "$NVM_DIR/nvm.sh" ]] && source "$NVM_DIR/nvm.sh"
+if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+	# nvm.sh takes about 0.3s, so put Node on PATH directly and load nvm on first use.
+	# An inherited NVM_BIN keeps the version a parent shell chose with `nvm use`.
+	if [[ ! -d "$NVM_BIN" ]]; then
+		nvm_default="$(cat "$NVM_DIR/alias/default" 2>/dev/null)"
+		nvm_bins=("$NVM_DIR"/versions/node/v${nvm_default#v}(|.*)/bin(N/nOn))
+		[[ -n "$nvm_default" ]] && NVM_BIN="$nvm_bins[1]"
+		unset nvm_default nvm_bins
+	fi
+	if [[ -d "$NVM_BIN" ]]; then
+		export NVM_BIN
+		path=("$NVM_BIN" $path)
+		nvm() {
+			unfunction nvm
+			source "$NVM_DIR/nvm.sh"
+			[[ -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
+			nvm "$@"
+		}
+	else
+		# Aliases such as lts/* need nvm itself to resolve them.
+		source "$NVM_DIR/nvm.sh"
+	fi
+fi
 
 [[ -s "$ZSH/oh-my-zsh.sh" ]] && source "$ZSH/oh-my-zsh.sh"
-[[ -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
 
 alias python="python3"
 alias pip="python3 -m pip"
@@ -46,9 +66,6 @@ else
 fi
 unset omp_theme
 fi
-
-# Added by Antigravity
-export PATH="/Users/philosolog/.antigravity/antigravity/bin:$PATH"
 
 # bun completions
 [ -s "/Users/philosolog/.bun/_bun" ] && source "/Users/philosolog/.bun/_bun"
