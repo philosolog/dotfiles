@@ -2,13 +2,20 @@
   "model": "opus",
   "enableWorkflows": true,
   "enabledPlugins": {
-    "lordicon@lordicon": true
+    "lordicon@lordicon": true,
+    "pstack@pstack-claude": true
   },
   "extraKnownMarketplaces": {
     "lordicon": {
       "source": {
         "source": "github",
         "repo": "lordicondev/lordicon-skills"
+      }
+    },
+    "pstack-claude": {
+      "source": {
+        "source": "github",
+        "repo": "michael-denyer/pstack-claude"
       }
     }
   },
@@ -20,8 +27,8 @@
       "effortLevel": "high"
     }
   },
-  "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true,
   "autoUpdatesChannel": "latest",
-  "skipWorkflowUsageWarning": true
+  "skipWorkflowUsageWarning": true,
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true
 }

@@ -32,6 +32,7 @@ Microsoft.VisualStudio.2022.Community
 Microsoft.VisualStudioCode
 Microsoft.WindowsSDK.10.0.26100
 Microsoft.WindowsTerminal
+Microsoft.WSL
 MiKTeX.MiKTeX
 Mozilla.Firefox.DeveloperEdition
 MSYS2.MSYS2
