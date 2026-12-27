@@ -1,4 +1,4 @@
-# Copy changed home files into adesktop/, show the changes, then commit and push them if you agree.
+# Copy changed home files into adesktop/, show the changes there and in shared/, then commit and push them if you agree.
 # With -unattended, as the scheduled task runs it, publish without asking and report through notifications.
 param([switch]$unattended)
 $ErrorActionPreference = 'Stop'
@@ -20,6 +20,7 @@ trap { Send-Notification 'dotfiles sync failed' "$_ See ~\.local\state\dotfiles-
 [Console]::OutputEncoding = [Text.Encoding]::UTF8 # as git and chezmoi write it
 $repo = Split-Path $PSScriptRoot
 $source = Join-Path $repo 'adesktop'
+$folders = 'adesktop', 'shared'
 $declined = Join-Path $repo '.git\adesktop-sync-declined'
 
 if ($unattended) {
@@ -58,17 +59,17 @@ foreach ($line in $status) {
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\scan-secrets.ps1"
 if ($LASTEXITCODE) { throw 'Not committed. Clean the file, then sync again.' }
 
-git -C $repo add adesktop
-git -C $repo diff --cached --quiet -- adesktop
+git -C $repo add $folders
+git -C $repo diff --cached --quiet -- $folders
 if ($LASTEXITCODE) {
     # The scan knows secrets, not private names, so a person should look when there is one.
-    git -C $repo --no-pager diff --cached -- adesktop
+    git -C $repo --no-pager diff --cached -- $folders
     if (-not $unattended -and (Read-Host 'Publish these changes? (y/n)') -ne 'y') {
-        git -C $repo reset -q -- adesktop
+        git -C $repo reset -q -- $folders
         Set-Content $declined '' # the scheduled task must not publish them either
-        throw 'Not committed. Edit the home file, or its copy in adesktop/, then sync again.'
+        throw 'Not committed. Edit the home file, or its copy in adesktop/ or shared/, then sync again.'
     }
-    git -C $repo commit -m 'Update adesktop recovery state' -- adesktop
+    git -C $repo commit -m 'Update adesktop recovery state' -- $folders
     if ($LASTEXITCODE) { throw 'Commit failed.' }
 }
 Remove-Item $declined -ErrorAction Ignore
@@ -83,7 +84,7 @@ if ([int](git -C $repo rev-list --count "$before..HEAD")) {
     git -C $repo -c core.hooksPath=scripts/hooks push
     if ($LASTEXITCODE) { throw 'Push failed.' }
     # Nobody looked at these first. The app list is left out: it changes often and holds public names only.
-    $published = git -C $repo -c core.quotepath=off diff --name-only $before HEAD -- adesktop ':(exclude)adesktop/winget.txt'
+    $published = git -C $repo -c core.quotepath=off diff --name-only $before HEAD -- $folders ':(exclude)adesktop/winget.txt'
     if ($published) { Send-Notification 'dotfiles published' (($published | Split-Path -Leaf) -join ', ') }
 }
 if (git -C $repo ls-files --unmerged) { throw 'Your uncommitted edits conflict with the pulled changes. Resolve them; a copy is in git stash.' }

@@ -36,8 +36,8 @@ for ref in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
   fi
 done
 # The pull below always fails on these, but only after a commit that may hold half of a move.
-if [[ -n "$(git -C "$repo_dir" diff --name-only --no-renames --diff-filter=A -- . ':(exclude)amac' ':(exclude)scripts' ':(exclude)README.md' ':(exclude).gitignore')" ]]; then
-  echo "$repo_dir has files marked with 'git add -N' outside amac/ and scripts/; add or reset them first. Nothing was synced." >&2
+if [[ -n "$(git -C "$repo_dir" diff --name-only --no-renames --diff-filter=A -- . ':(exclude)amac' ':(exclude)shared' ':(exclude)scripts' ':(exclude)README.md' ':(exclude).gitignore')" ]]; then
+  echo "$repo_dir has files marked with 'git add -N' outside amac/, shared/ and scripts/; add or reset them first. Nothing was synced." >&2
   exit 1
 fi
 
@@ -120,7 +120,7 @@ fi
 export GIT_TERMINAL_PROMPT=0
 export GCM_INTERACTIVE=never
 
-git -C "$repo_dir" add .gitignore README.md amac scripts
+git -C "$repo_dir" add .gitignore README.md amac shared scripts
 
 if ! git -C "$repo_dir" diff --cached --quiet; then
   git -C "$repo_dir" commit -m "Update amac recovery state"
@@ -135,7 +135,7 @@ fi
 ahead="$(git -C "$repo_dir" rev-list --count '@{upstream}..HEAD')"
 if (( ahead > 0 )); then
   # The scan above covers amac/ only. This one covers every line about to become public,
-  # including scripts, the Brewfile and commits made by hand.
+  # including shared/, scripts, the Brewfile and commits made by hand.
   token_pattern='AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,}|[rs]k_(live|test)_[A-Za-z0-9]{10,}|xox[abeprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|npm_[A-Za-z0-9]{36}|hf_[A-Za-z0-9]{30,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ|-----BEGIN [A-Z ]*PRIVATE KEY|://[^/[:space:]:@]+:[^/[:space:]@]+@'
   outgoing="$(git -C "$repo_dir" log -p --diff-merges=separate --text --no-color --no-ext-diff --no-textconv --format= '@{upstream}..HEAD')"
   if rg --text "^\+.*($token_pattern)" <<<"$outgoing" >/dev/null; then

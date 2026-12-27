@@ -2,6 +2,12 @@
 
 My workstation dotfiles, automatically managed with [chezmoi](https://github.com/twpayne/chezmoi).
 
+## Agent rules
+
+Claude Code and Codex on both computers read `shared/AGENTS.md`. Edit it there, not at
+home, then run `chezmoi apply ~/.codex/AGENTS.md`. Both syncs publish it; the other
+computer needs the same apply after its next sync.
+
 ## amac
 
 Initialization:
@@ -47,7 +53,7 @@ Uncommitted repo edits are copied to `git stash` first.
 
 A run stops without pushing if the clone is not on `main`, has an unfinished
 merge, cannot be rebased, or has a secret-like string in `amac/` or in any
-unpushed commit. Everything under `amac/`, `scripts/` and this README is
+unpushed commit. Everything under `amac/`, `shared/`, `scripts/` and this README is
 committed and becomes public. The scan knows common token formats only, so keep
 secrets out of these files. Successful runs touch
 `~/.local/state/dotfiles-sync.last-success`. New zsh sessions warn if this file
@@ -89,8 +95,8 @@ PC is next on:
 ```powershell
 powershell -ExecutionPolicy Bypass -File $HOME\dotfiles\scripts\install-autosync-task.ps1
 ```
-It publishes without asking if the scan passes, so keep private text out of the tracked
-files. A notification names the files it published, except the app list, and reports any
+It publishes `adesktop/` and `shared/` without asking if the scan passes, so keep
+private text out of the tracked files. A notification names the files it published, except the app list, and reports any
 failure. The last run is in `~\.local\state\dotfiles-sync.log`; Task Scheduler itself
 always shows success. As on the Mac, remote changes stay in the repo until you apply them.
 

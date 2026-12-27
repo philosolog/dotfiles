@@ -29,7 +29,7 @@ $tokenRules = [ordered]@{
     'url password'  = '://[^/\s:@]*:[^/\s@]+@'
     'quoted secret' = '(?i)(token|secret|passw(or)?d|passphrase|_key|apikey)["'']?\s*[:=]\s*(["''])(?=[^"'']*\d)[^\s"''$(){}<>%]{16,}\3'
 }
-# Checked in adesktop/ only: these would flag ordinary code.
+# Checked in adesktop/ and shared/ only: these would flag ordinary code.
 $strictRules = [ordered]@{
     'secret-like setting' = '(?i)(token|secret|passw(or)?d|passphrase|pwd|(api|access|auth)[_-]?key|credential|bearer|_auth|_key)(?!Helper|Store)[\w.-]*(["'']?\s*[:=]|["'']\s*,(?=\s*["'']))\s*["'']?[^\s"'',;{}\[\]]{8,}'
     'auth header or flag' = '(?i)(\bbearer|authorization["'']?\s*[:=]\s*["'']?\w+)\s+[\w.~+/=-]{8,}|--[\w-]*(token|secret|password|passphrase|(api|access|auth)-?key)["'',\s]+(?!-)[^\s"'',;{}\[\]$%<]{8,}'
@@ -45,7 +45,7 @@ function Test-Text([string]$path, [string]$text, [string]$where) {
     foreach ($rule in $tokenRules.GetEnumerator()) {
         if ($text -cmatch $rule.Value) { [void]$hits.Add("$path ($($rule.Key), $where)") }
     }
-    if (-not $path.StartsWith('adesktop/')) { return }
+    if ($path -notmatch '^(adesktop|shared)/') { return }
     foreach ($rule in $strictRules.GetEnumerator()) {
         if ($text -match $rule.Value) { [void]$hits.Add("$path ($($rule.Key), $where)") }
     }
