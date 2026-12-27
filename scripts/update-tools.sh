@@ -30,6 +30,8 @@ step npm update -g
 step brew update
 step brew upgrade
 step brew cleanup
+# launchd has no terminal, so fail instead of waiting for a GitHub sign-in.
+GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never step git -C "$HOME/agentic-workflows" pull --ff-only
 
 if ((${#failed[@]})); then
   printf '==> Failed: %s\n' "${failed[@]}" >&2
