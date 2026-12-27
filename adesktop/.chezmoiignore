@@ -13,6 +13,7 @@ winget.txt
 .claude.json*
 .claude/*
 !.claude/settings.json
+!.claude/CLAUDE.md
 .codex/*
 !.codex/AGENTS.md
 .config/zotero-mcp/**
