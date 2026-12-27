@@ -21,6 +21,17 @@ step() {
   "$@" || failed+=("$*")
 }
 
+# Codex runs a cached copy, so a pull alone would not update it.
+update_workflows() {
+  local repo="$HOME/agentic-workflows"
+  # launchd has no terminal, so fail instead of waiting for a GitHub sign-in.
+  GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never git -C "$repo" pull --ff-only &&
+    claude plugin marketplace update philosolog-workflows &&
+    claude plugin update agentic-workflows@philosolog-workflows &&
+    python3 "$repo/scripts/package_openai.py" &&
+    codex plugin add agentic-workflows@philosolog-workflows
+}
+
 step claude update
 step codex update
 step uv self update
@@ -30,8 +41,7 @@ step npm update -g
 step brew update
 step brew upgrade
 step brew cleanup
-# launchd has no terminal, so fail instead of waiting for a GitHub sign-in.
-GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never step git -C "$HOME/agentic-workflows" pull --ff-only
+step update_workflows
 
 if ((${#failed[@]})); then
   printf '==> Failed: %s\n' "${failed[@]}" >&2
