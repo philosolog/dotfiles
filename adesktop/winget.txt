@@ -12,6 +12,7 @@ astral-sh.uv
 AutoHotkey.AutoHotkey
 BillStewart.SyncthingWindowsSetup
 BlenderFoundation.Blender
+BurntSushi.ripgrep.MSVC
 cjpais.Handy
 CoreyButler.NVMforWindows
 DigitalScholar.Zotero
@@ -54,6 +55,7 @@ RealVNC.VNCViewer
 RevoUninstaller.RevoUninstaller
 Rustlang.Rustup
 ShareX.ShareX
+Spotify.Spotify
 Swift.Toolchain
 T3Tools.T3Code
 Tailscale.Tailscale
