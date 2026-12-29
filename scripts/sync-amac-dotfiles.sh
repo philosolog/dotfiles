@@ -5,6 +5,11 @@ trap 'rc=$?; ((rc)) && osascript -e "display notification \"See ~/Library/Logs/d
 
 # macOS forgets this at restart, and this script already runs at login.
 hidutil property --set '{"CapsLockDelayOverride":0}' >/dev/null || true
+# Karabiner releases the built-in keyboard during sleep and takes it back about 3 s after wake. A Caps Lock
+# press in that gap turns on the light but not Caps Lock, so ignore the key there. Karabiner still sends it.
+# shortcut: Caps Lock on the built-in keyboard needs Karabiner running; remove this if Karabiner goes.
+hidutil property --matching '{"Product":"Apple Internal Keyboard / Trackpad","PrimaryUsagePage":1,"PrimaryUsage":6}' \
+  --set '{"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":0x700000039,"HIDKeyboardModifierMappingDst":0x700000000}]}' >/dev/null || true
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source_dir="$repo_dir/amac"
