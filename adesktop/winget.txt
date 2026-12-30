@@ -54,7 +54,6 @@ RealVNC.VNCServer
 RealVNC.VNCViewer
 RevoUninstaller.RevoUninstaller
 Rustlang.Rustup
-ShareX.ShareX
 Spotify.Spotify
 Swift.Toolchain
 T3Tools.T3Code
