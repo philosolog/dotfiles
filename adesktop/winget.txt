@@ -53,6 +53,7 @@ REALiX.HWiNFO
 RealVNC.VNCServer
 RealVNC.VNCViewer
 RevoUninstaller.RevoUninstaller
+Roblox.Roblox
 Rustlang.Rustup
 Spotify.Spotify
 Swift.Toolchain
