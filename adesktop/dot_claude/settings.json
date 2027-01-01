@@ -1,34 +1,34 @@
 {
-  "model": "opus",
-  "enableWorkflows": true,
-  "enabledPlugins": {
-    "lordicon@lordicon": true,
-    "pstack@pstack-claude": true
-  },
-  "extraKnownMarketplaces": {
-    "lordicon": {
-      "source": {
-        "source": "github",
-        "repo": "lordicondev/lordicon-skills"
-      }
+    "agentPushNotifEnabled": true,
+    "inputNeededNotifEnabled": true,
+    "enabledPlugins": {
+        "lordicon@lordicon": true,
+        "pstack@pstack-claude": true
     },
-    "pstack-claude": {
-      "source": {
-        "source": "github",
-        "repo": "michael-denyer/pstack-claude"
-      }
-    }
-  },
-  "modelSettings": {
-    "claude-sonnet-5": {
-      "effortLevel": "xhigh"
+    "skipWorkflowUsageWarning": true,
+    "extraKnownMarketplaces": {
+        "pstack-claude": {
+            "source": {
+                "repo": "michael-denyer/pstack-claude",
+                "source": "github"
+            }
+        },
+        "lordicon": {
+            "source": {
+                "repo": "lordicondev/lordicon-skills",
+                "source": "github"
+            }
+        }
     },
-    "claude-opus-5-5": {
-      "effortLevel": "high"
+    "model": "opus",
+    "autoUpdatesChannel": "latest",
+    "enableWorkflows": true,
+    "modelSettings": {
+        "claude-opus-5-5": {
+            "effortLevel": "high"
+        },
+        "claude-sonnet-5": {
+            "effortLevel": "xhigh"
+        }
     }
-  },
-  "autoUpdatesChannel": "latest",
-  "skipWorkflowUsageWarning": true,
-  "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true
 }
