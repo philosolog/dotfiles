@@ -30,6 +30,7 @@ LinearOrbit.Linear
 Logitech.GHUB
 Microsoft.Teams
 Microsoft.VisualStudio.2022.Community
+Microsoft.VisualStudio.Installer
 Microsoft.VisualStudioCode
 Microsoft.WindowsSDK.10.0.26100
 Microsoft.WindowsTerminal
